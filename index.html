@@ -41,20 +41,37 @@ header p{margin:0;max-width:68ch;color:#f6d6e4}
 </header>
 
 <style>
-main{padding:26px 0 8px}
-.hint{color:var(--soft);font-size:14px;margin:0 0 18px}
-.v{margin:0 0 30px}
-.v h2{font-size:clamp(21px,3vw,28px);line-height:1.15;margin:0 0 4px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.v h2 span{font-size:15px;font-weight:600;color:var(--acc)}
-.v .case{margin:0 0 10px;color:var(--soft);font-size:15px}
-.v video{display:block;width:100%;height:auto;background:#fff;border-radius:6px;border:1px solid light-dark(#e2dbe0,#3a3339)}
-.v .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-.v .look{margin:0;max-width:70ch;font-size:15px}
-.v button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+main{padding:22px 0 8px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 14px}
+.v{margin:0 0 10px}
+.v .lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 4px}
+.v h2{font-size:clamp(17px,2.4vw,21px);line-height:1.2;margin:0}
+.v .tag{font-size:14px;font-weight:600;color:var(--acc)}
+.v .case{font-size:13px;color:var(--soft);flex:1 1 260px}
+.v video{display:block;width:100%;height:auto;background:#fff;border-radius:4px;border:1px solid light-dark(#e2dbe0,#3a3339)}
+.v button{font:600 13px Inter,system-ui,sans-serif;min-height:36px;padding:4px 12px;border-radius:6px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;margin-inline-start:auto}
+.v button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.looks{margin:22px 0 8px;background:var(--card);border-radius:8px;padding:16px 18px}
+.looks h3{margin:0 0 8px;font-size:18px}
+.looks ul{margin:0;padding-inline-start:20px}
+.looks li{margin:0 0 6px;max-width:80ch}
+.looks b{color:var(--acc)}
+.looks .d{color:var(--soft);font-size:14px}
+@media (max-width:600px){
+  .v .lab{flex-wrap:nowrap;gap:8px}
+  .v h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+  .v .tag{display:none}
+  .v .case{display:none}
+  .v button{min-height:32px;padding:2px 8px;font-size:12px;flex:none}
+}
 </style>
 <main class="wrap">
   <p class="hint">Videos play silently on loop. On a phone, turn it sideways or use Full screen for a larger view.</p>
   <div id="list"></div>
+  <div class="looks">
+    <h3>What to look for</h3>
+    <ul id="looks"></ul>
+  </div>
 </main>
 
 <style>
@@ -84,14 +101,15 @@ footer p{margin:0 0 6px;max-width:80ch}
   const list = document.getElementById('list');
   list.innerHTML = cases.map(c => `
     <section class="v" id="${c.id}">
-      <h2>${c.title} <span>${c.tag}</span></h2>
-      <p class="case">${c.detail}</p>
-      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="${c.title}: numerical schlieren animation"></video>
-      <div class="row">
-        <p class="look">${c.look}</p>
+      <div class="lab">
+        <h2>${c.title}</h2>
+        <span class="tag">${c.tag}</span>
+        <span class="case">${c.detail}</span>
         <button type="button" data-fs="${c.id}">Full screen</button>
       </div>
+      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="${c.title}: numerical schlieren animation"></video>
     </section>`).join('');
+  document.getElementById('looks').innerHTML = cases.map(c => `<li><b>${c.title}</b> <span class="d">(${c.tag}; ${c.detail})</span><br>${c.look}</li>`).join('');
   const vids = [...document.querySelectorAll('video')];
   document.getElementById('sync').addEventListener('click', () => {
     vids.forEach(v => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
