@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schlieren animations: suction and injection</title>
-<meta name="claude:search" content="A companion page to a research poster with looping animations of a Mach 5 flat-plate boundary layer: a side-view set of numerical schlieren and a top-view set of near-wall temperature, each covering a baseline, suction only, injection only, and suction upstream of injection. Each video is labelled with its case, and the videos can be restarted together or viewed full screen. Links to the poster's reference list.">
+<meta name="claude:search" content="A companion page to a research poster with looping animations of a Mach 5 flat-plate boundary layer: a side-view set of numerical schlieren and a top-view set of near-wall temperature, each covering a baseline, suction only, injection only, and suction upstream of injection. Each video is labelled with its case, and the videos can be restarted together or viewed full screen. Ends with the poster's reference list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ header p{margin:0;max-width:68ch;color:#f6d6e4}
     <p>Animations from direct numerical simulation of Mach 5 flow over a flat plate: a side view (numerical schlieren) and a top view (temperature near the wall). Every case uses the same wall disturbance strip at x̄ = 10–40, and the videos in each set loop over the same time window, so you can compare where the flow breaks down.</p>
     <div class="bar">
       <button id="sync" type="button">Restart all videos together</button>
-      <a href="https://qrto.org/QaBflM">Full reference list</a>
+      <a href="#refs">References</a>
     </div>
   </div>
 </header>
@@ -79,9 +79,21 @@ main{padding:22px 0 8px}
     <h3>What to look for in the side view</h3>
     <ul id="looks"></ul>
   </div>
+  <section class="refs" id="refs" aria-labelledby="refs-h">
+    <h2 id="refs-h" class="set">References</h2>
+    <ol>
+      <li>Ifti, H.&nbsp;S., et al. &ldquo;Numerical Simulation of Transpiration Cooling in a Laminar Hypersonic Boundary Layer.&rdquo; <i>Journal of Spacecraft and Rockets</i>, 59 (2022). <a href="https://doi.org/10.2514/1.A35325">doi:10.2514/1.A35325</a></li>
+      <li>Fedorov, A.&nbsp;V., et al. &ldquo;Prehistory of Instability in a Hypersonic Boundary Layer.&rdquo; <i>Theoretical and Computational Fluid Dynamics</i>, 14 (2001). <a href="https://doi.org/10.1007/s001620100038">doi:10.1007/s001620100038</a></li>
+      <li>Cerminara, A. &ldquo;Turbulence Effect on Transpiration Cooling Effectiveness Over a Flat Plate in Hypersonic Flow and Sensitivity to Injection Parameters.&rdquo; <i>Flow, Turbulence and Combustion</i>, 110 (2023), pp.&nbsp;945&ndash;968. <a href="https://doi.org/10.1007/s10494-023-00403-8">doi:10.1007/s10494-023-00403-8</a></li>
+      <li>Tanno, H. <i>Innovative Thermal Management Concepts for Thermal Protection of Future Space Vehicles &ndash; Experimental Setup for Shock Tunnel Tests.</i> Technical report, JAXA (2016).</li>
+    </ol>
+  </section>
 </main>
 
 <style>
+.refs ol{margin:0 0 8px;padding-inline-start:26px}
+.refs li{margin:0 0 10px;max-width:90ch;line-height:1.45}
+.refs a{color:var(--acc);word-break:break-word}
 footer{background:var(--card);padding:22px 0;margin-top:10px;font-size:14px;color:var(--soft)}
 footer p{margin:0 0 6px;max-width:80ch}
 </style>
