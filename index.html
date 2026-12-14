@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Schlieren animations: suction and injection</title>
-<meta name="claude:search" content="A companion page to a research poster showing three looping numerical schlieren animations of a Mach 5 flat-plate boundary layer: a baseline case, coolant injection only, and suction upstream of injection. Each video is labelled with its case, and the videos can be restarted together or viewed full screen. Links to the poster's reference list.">
+<meta name="claude:search" content="A companion page to a research poster with looping animations of a Mach 5 flat-plate boundary layer: a side-view set of numerical schlieren and a top-view set of near-wall temperature, each covering a baseline, suction only, injection only, and suction upstream of injection. Each video is labelled with its case, and the videos can be restarted together or viewed full screen. Links to the poster's reference list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -31,10 +31,10 @@ header p{margin:0;max-width:68ch;color:#f6d6e4}
 </style>
 <header>
   <div class="wrap">
-    <h1>Watching suction calm a hypersonic boundary layer</h1>
-    <p>Numerical schlieren from direct numerical simulation of Mach 5 flow over a flat plate. All three cases use the same wall disturbance strip at x̄ = 10–40, and the videos loop over the same time window. Compare where the layer near the wall breaks down and how thick it grows.</p>
+    <h1>Suction and injection in a Mach 5 boundary layer</h1>
+    <p>Animations from direct numerical simulation of Mach 5 flow over a flat plate: a side view (numerical schlieren) and a top view (temperature near the wall). Every case uses the same wall disturbance strip at x̄ = 10–40, and the videos in each set loop over the same time window, so you can compare where the flow breaks down.</p>
     <div class="bar">
-      <button id="sync" type="button">Restart all three together</button>
+      <button id="sync" type="button">Restart all videos together</button>
       <a href="https://qrto.org/QaBflM">Full reference list</a>
     </div>
   </div>
@@ -51,6 +51,9 @@ main{padding:22px 0 8px}
 .v video{display:block;width:100%;height:auto;background:#fff;border-radius:4px;border:1px solid light-dark(#e2dbe0,#3a3339)}
 .v button{font:600 13px Inter,system-ui,sans-serif;min-height:36px;padding:4px 12px;border-radius:6px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;margin-inline-start:auto}
 .v button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.set{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:26px 0 12px;padding-top:14px;border-top:2px solid var(--acc)}
+.set:first-of-type{margin-top:4px}
+.setnote{margin:-4px 0 12px;color:var(--soft);font-size:14px}
 .looks{margin:22px 0 8px;background:var(--card);border-radius:8px;padding:16px 18px}
 .looks h3{margin:0 0 8px;font-size:18px}
 .looks ul{margin:0;padding-inline-start:20px}
@@ -67,9 +70,13 @@ main{padding:22px 0 8px}
 </style>
 <main class="wrap">
   <p class="hint">Videos play silently on loop. On a phone, turn it sideways or use Full screen for a larger view.</p>
-  <div id="list"></div>
+  <h2 class="set">Side view: numerical schlieren</h2>
+  <div id="side"></div>
+  <h2 class="set">Top view: temperature near the wall</h2>
+  <p class="setnote">Brackets under each plot mark the disturbance strip (v′), suction (S) and injection (F).</p>
+  <div id="top"></div>
   <div class="looks">
-    <h3>What to look for</h3>
+    <h3>What to look for in the side view</h3>
     <ul id="looks"></ul>
   </div>
 </main>
@@ -87,10 +94,12 @@ footer p{margin:0 0 6px;max-width:80ch}
 
 <script>
 {
-  const cases = [
-    {id:'baseline', title:'Baseline', tag:'No injection, no suction',
-     detail:'Wall disturbance strip at x̄ = 10–40 only.',
-     look:'The reference case: the near-wall layer stays smooth to about x̄ ≈ 170, then breaks down into turbulence downstream.'},
+  const side = [
+    {id:'baseline', title:'Baseline', tag:'No suction, no injection',
+     detail:'Disturbance strip at x̄ = 10–40 only.',
+     look:'The near-wall layer stays smooth to about x̄ ≈ 170, then breaks down into turbulence downstream.'},
+    {id:'suction', title:'Suction only', tag:'Suction, no coolant',
+     detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68.'},
     {id:'injection', title:'Injection only', tag:'F = 0.003, 90°',
      detail:'Disturbance strip at x̄ = 10–40; coolant injected at x̄ = 50–68.',
      look:'Breakdown starts at about the same place as the baseline, and the turbulent layer grows thicker towards the end of the plate.'},
@@ -98,8 +107,13 @@ footer p{margin:0 0 6px;max-width:80ch}
      detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.',
      look:'The disturbed layer stays thinner and the breakdown structures are weaker between x̄ ≈ 200 and 300.'}
   ];
-  const list = document.getElementById('list');
-  list.innerHTML = cases.map(c => `
+  const top = [
+    {id:'t_baseline', title:'Baseline', tag:'No suction, no injection', detail:'Disturbance strip at x̄ = 10–40 only.'},
+    {id:'t_suction', title:'Suction only', tag:'Suction, no coolant', detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68.'},
+    {id:'t_injection', title:'Injection only', tag:'F = 0.003', detail:'Disturbance strip at x̄ = 10–40; coolant injected at x̄ = 50–68.'},
+    {id:'t_suction_injection30', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 30°', detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.'}
+  ];
+  const card = c => `
     <section class="v" id="${c.id}">
       <div class="lab">
         <h2>${c.title}</h2>
@@ -107,9 +121,12 @@ footer p{margin:0 0 6px;max-width:80ch}
         <span class="case">${c.detail}</span>
         <button type="button" data-fs="${c.id}">Full screen</button>
       </div>
-      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="${c.title}: numerical schlieren animation"></video>
-    </section>`).join('');
-  document.getElementById('looks').innerHTML = cases.map(c => `<li><b>${c.title}</b> <span class="d">(${c.tag}; ${c.detail})</span><br>${c.look}</li>`).join('');
+      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${c.title}: animation"></video>
+    </section>`;
+  document.getElementById('side').innerHTML = side.map(card).join('');
+  document.getElementById('top').innerHTML = top.map(card).join('');
+  document.getElementById('looks').innerHTML = side.filter(c => c.look).map(c => `<li><b>${c.title}</b> <span class="d">(${c.tag}; ${c.detail})</span><br>${c.look}</li>`).join('');
+  const list = document.querySelector('main');
   const vids = [...document.querySelectorAll('video')];
   document.getElementById('sync').addEventListener('click', () => {
     vids.forEach(v => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
