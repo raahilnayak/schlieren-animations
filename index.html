@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schlieren animations: suction and injection</title>
+<meta name="claude:search" content="A companion page to a research poster showing three looping numerical schlieren animations of a Mach 5 flat-plate boundary layer: a baseline case, coolant injection only, and suction upstream of injection. Each video is labelled with its case, and the videos can be restarted together or viewed full screen. Links to the poster's reference list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141215);--ink:light-dark(#1c1a1d,#f1edf0);--soft:light-dark(#5d565b,#b9b0b6);--band:#7a003c;--acc:#b70050;--card:light-dark(#f4eff2,#221e22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 0 26px}
+header h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0 0 12px;font-weight:700}
+header p{margin:0;max-width:68ch;color:#f6d6e4}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bar button,.bar a{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#sync{background:#fff;color:var(--band)}
+.bar a{background:transparent;color:#fff;border:2px solid #f6d6e4}
+.bar button:focus-visible,.bar a:focus-visible,.v button:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Watching suction calm a hypersonic boundary layer</h1>
+    <p>Numerical schlieren from direct numerical simulation of Mach 5 flow over a flat plate. All three cases use the same wall disturbance strip at x̄ = 10–40, and the videos loop over the same time window. Compare where the layer near the wall breaks down and how thick it grows.</p>
+    <div class="bar">
+      <button id="sync" type="button">Restart all three together</button>
+      <a href="https://qrto.org/QaBflM">Full reference list</a>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 8px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 18px}
+.v{margin:0 0 30px}
+.v h2{font-size:clamp(21px,3vw,28px);line-height:1.15;margin:0 0 4px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.v h2 span{font-size:15px;font-weight:600;color:var(--acc)}
+.v .case{margin:0 0 10px;color:var(--soft);font-size:15px}
+.v video{display:block;width:100%;height:auto;background:#fff;border-radius:6px;border:1px solid light-dark(#e2dbe0,#3a3339)}
+.v .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.v .look{margin:0;max-width:70ch;font-size:15px}
+.v button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+</style>
+<main class="wrap">
+  <p class="hint">Videos play silently on loop. On a phone, turn it sideways or use Full screen for a larger view.</p>
+  <div id="list"></div>
+</main>
+
+<style>
+footer{background:var(--card);padding:22px 0;margin-top:10px;font-size:14px;color:var(--soft)}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer>
+  <div class="wrap">
+    <p>Raahil Nayak, Dr Jonathan Potts, Dr Harish Viswanathan (Sheffield Hallam University) and Dr Adriano Cerminara (Cranfield University).</p>
+    <p>This work used the ARCHER2 UK National Supercomputing Service (https://www.archer2.ac.uk). Computing time was provided by the UK Turbulence Consortium (EPSRC grant EP/X035484/1).</p>
+  </div>
+</footer>
+
+<script>
+{
+  const cases = [
+    {id:'baseline', title:'Baseline', tag:'No injection, no suction',
+     detail:'Wall disturbance strip at x̄ = 10–40 only.',
+     look:'The reference case: the near-wall layer stays smooth to about x̄ ≈ 170, then breaks down into turbulence downstream.'},
+    {id:'injection', title:'Injection only', tag:'F = 0.003, 90°',
+     detail:'Disturbance strip at x̄ = 10–40; coolant injected at x̄ = 50–68.',
+     look:'Breakdown starts at about the same place as the baseline, and the turbulent layer grows thicker towards the end of the plate.'},
+    {id:'suction_injection', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 90°',
+     detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.',
+     look:'The disturbed layer stays thinner and the breakdown structures are weaker between x̄ ≈ 200 and 300.'}
+  ];
+  const list = document.getElementById('list');
+  list.innerHTML = cases.map(c => `
+    <section class="v" id="${c.id}">
+      <h2>${c.title} <span>${c.tag}</span></h2>
+      <p class="case">${c.detail}</p>
+      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="${c.title}: numerical schlieren animation"></video>
+      <div class="row">
+        <p class="look">${c.look}</p>
+        <button type="button" data-fs="${c.id}">Full screen</button>
+      </div>
+    </section>`).join('');
+  const vids = [...document.querySelectorAll('video')];
+  document.getElementById('sync').addEventListener('click', () => {
+    vids.forEach(v => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
+    vids.forEach(v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('[data-fs]'); if (!b) return;
+    const v = document.querySelector('#' + b.dataset.fs + ' video');
+    try {
+      const r = v.requestFullscreen ? v.requestFullscreen() : (v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : null);
+      if (r && r.catch) r.catch(() => {});
+    } catch (err) {}
+  });
+}
+</script>
+</body>
+</html>
