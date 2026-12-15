@@ -45,7 +45,7 @@ main{padding:22px 0 8px}
 .hint{color:var(--soft);font-size:14px;margin:0 0 14px}
 .v{margin:0 0 10px}
 .v .lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 4px}
-.v h2{font-size:clamp(17px,2.4vw,21px);line-height:1.2;margin:0}
+.v .lab h3{font-size:clamp(17px,2.4vw,21px);line-height:1.2;margin:0}
 .v .tag{font-size:14px;font-weight:600;color:var(--acc)}
 .v .case{font-size:13px;color:var(--soft);flex:1 1 260px}
 .v video{display:block;width:100%;height:auto;background:#fff;border-radius:4px;border:1px solid light-dark(#e2dbe0,#3a3339)}
@@ -60,21 +60,38 @@ main{padding:22px 0 8px}
 .looks li{margin:0 0 6px;max-width:80ch}
 .looks b{color:var(--acc)}
 .looks .d{color:var(--soft);font-size:14px}
+.sethead{display:flex;align-items:center;gap:12px;margin:26px 0 12px;padding-top:14px;border-top:2px solid var(--acc)}
+.sethead h2{font-size:clamp(22px,3.4vw,30px);line-height:1.1;margin:0;flex:1 1 auto}
+.sethead button{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;flex:none}
+.sethead button:focus-visible,.fsclose:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main>.sethead:first-of-type{margin-top:4px}
+.vbox{position:relative;container-type:inline-size}
+.ov{position:absolute;left:5.4%;top:9.5%;margin:0;padding:.15em .45em;border-radius:3px;background:rgba(255,255,255,.75);color:#1d1a1c;font:700 clamp(10px,2cqw,22px)/1.2 Inter,system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.ov .t2{font-weight:500;color:#5b5358}
+@container (max-width:700px){.ov .t2{display:none}}
+.fsclose{display:none}
+.grp:fullscreen,.grp.fake{background:#fff;padding:2.5vh 2vw;display:flex;flex-direction:column;justify-content:center;gap:1.2vh;overflow:auto}
+.grp.fake{position:fixed;inset:0;z-index:1000}
+.grp:fullscreen .v,.grp.fake .v{margin:0}
+.grp:fullscreen .vbox,.grp.fake .vbox{width:min(100%,calc((96vh - 6vh) / 4 * var(--ar)));margin:0 auto}
+.grp:fullscreen .lab,.grp.fake .lab{margin:0 auto 2px;width:min(100%,calc((96vh - 6vh) / 4 * var(--ar)))}
+.grp:fullscreen .fsclose,.grp.fake .fsclose{display:block;position:fixed;top:10px;right:10px;z-index:2;font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+#top .lab{margin-bottom:4px}
 @media (max-width:600px){
   .v .lab{flex-wrap:nowrap;gap:8px}
-  .v h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+  .v .lab h3{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
   .v .tag{display:none}
   .v .case{display:none}
   .v button{min-height:32px;padding:2px 8px;font-size:12px;flex:none}
 }
 </style>
 <main class="wrap">
-  <p class="hint">Videos play silently on loop. On a phone, turn it sideways or use Full screen for a larger view.</p>
-  <h2 class="set">Side view: numerical schlieren</h2>
-  <div id="side"></div>
-  <h2 class="set">Top view: temperature near the wall</h2>
+  <p class="hint">Videos play silently on loop. On a phone, use Full screen to see each set together in landscape.</p>
+  <div class="sethead"><h2>Side view: numerical schlieren</h2><button type="button" data-grp="side">Full screen</button></div>
+  <div id="side" class="grp"><button type="button" class="fsclose" data-close>Close</button></div>
+  <div class="sethead"><h2>Top view: temperature near the wall</h2><button type="button" data-grp="top">Full screen</button></div>
   <p class="setnote">Brackets under each plot mark the disturbance strip (v′), suction (S) and injection (F).</p>
-  <div id="top"></div>
+  <div id="top" class="grp"><button type="button" class="fsclose" data-close>Close</button></div>
   <div class="looks">
     <h3>What to look for in the side view</h3>
     <ul id="looks"></ul>
@@ -125,18 +142,26 @@ footer p{margin:0 0 6px;max-width:80ch}
     {id:'t_injection', title:'Injection only', tag:'F = 0.003', detail:'Disturbance strip at x̄ = 10–40; coolant injected at x̄ = 50–68.'},
     {id:'t_suction_injection30', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 30°', detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.'}
   ];
-  const card = c => `
+  const sideCard = c => `
+    <section class="v" id="${c.id}">
+      <div class="vbox" style="--ar:${1808/262}">
+        <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${c.title} (${c.tag}): animation"></video>
+        <h3 class="ov">${c.title}</h3>
+      </div>
+    </section>`;
+  const topCard = c => `
     <section class="v" id="${c.id}">
       <div class="lab">
-        <h2>${c.title}</h2>
+        <h3>${c.title}</h3>
         <span class="tag">${c.tag}</span>
         <span class="case">${c.detail}</span>
-        <button type="button" data-fs="${c.id}">Full screen</button>
       </div>
-      <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${c.title}: animation"></video>
+      <div class="vbox" style="--ar:5.9">
+        <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${c.title}: animation"></video>
+      </div>
     </section>`;
-  document.getElementById('side').innerHTML = side.map(card).join('');
-  document.getElementById('top').innerHTML = top.map(card).join('');
+  document.getElementById('side').insertAdjacentHTML('beforeend', side.map(sideCard).join(''));
+  document.getElementById('top').insertAdjacentHTML('beforeend', top.map(topCard).join(''));
   document.getElementById('looks').innerHTML = side.filter(c => c.look).map(c => `<li><b>${c.title}</b> <span class="d">(${c.tag}; ${c.detail})</span><br>${c.look}</li>`).join('');
   const list = document.querySelector('main');
   const vids = [...document.querySelectorAll('video')];
@@ -144,14 +169,22 @@ footer p{margin:0 0 6px;max-width:80ch}
     vids.forEach(v => { try { v.pause(); v.currentTime = 0; } catch (e) {} });
     vids.forEach(v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
   });
+  let fake = null;
+  const exitFake = () => { if (fake) { fake.classList.remove('fake'); document.body.style.overflow = ''; fake = null; } };
   list.addEventListener('click', e => {
-    const b = e.target.closest('[data-fs]'); if (!b) return;
-    const v = document.querySelector('#' + b.dataset.fs + ' video');
-    try {
-      const r = v.requestFullscreen ? v.requestFullscreen() : (v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : null);
-      if (r && r.catch) r.catch(() => {});
-    } catch (err) {}
+    if (e.target.closest('[data-close]')) {
+      if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); } else exitFake();
+      return;
+    }
+    const b = e.target.closest('[data-grp]'); if (!b) return;
+    const g = document.getElementById(b.dataset.grp);
+    if (g.requestFullscreen) {
+      g.requestFullscreen().then(() => {
+        try { screen.orientation.lock('landscape').catch(() => {}); } catch (err) {}
+      }).catch(() => { fake = g; g.classList.add('fake'); document.body.style.overflow = 'hidden'; });
+    } else { fake = g; g.classList.add('fake'); document.body.style.overflow = 'hidden'; }
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') exitFake(); });
 }
 </script>
 </body>
