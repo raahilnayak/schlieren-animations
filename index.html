@@ -32,7 +32,7 @@ header p{margin:0;max-width:68ch;color:#f6d6e4}
 <header>
   <div class="wrap">
     <h1>Suction and injection in a Mach 5 boundary layer</h1>
-    <p>Animations from direct numerical simulation of Mach 5 flow over a flat plate: a side view (numerical schlieren) and a top view (temperature near the wall). Every case uses the same wall disturbance strip at x̄ = 10–40, and the videos in each set loop over the same time window, so you can compare where the flow breaks down.</p>
+    <p>Animations from direct numerical simulation of Mach 5 flow over a flat plate: a side view (numerical schlieren) and a top view (temperature above the wall). Every case uses the same wall disturbance strip at x̄ = 10–40, and the videos in each set loop over the same time window, so you can compare where the flow breaks down.</p>
     <div class="bar">
       <button id="sync" type="button">Restart all videos together</button>
     </div>
@@ -65,6 +65,9 @@ main{padding:22px 0 8px}
 .sethead button:focus-visible,.fsclose:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main>.sethead:first-of-type{margin-top:4px}
 .vbox{position:relative;container-type:inline-size}
+.mk{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
+.mk path{fill:none;stroke:#111;stroke-width:4;stroke-linejoin:miter}
+.mk text{font:italic 30px "Times New Roman",Times,serif;fill:#111;text-anchor:middle}
 .ov{position:absolute;left:5.4%;top:9.5%;margin:0;padding:.15em .45em;border-radius:3px;background:rgba(255,255,255,.75);color:#1d1a1c;font:700 clamp(10px,2cqw,22px)/1.2 Inter,system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .ov .t2{font-weight:500;color:#5b5358}
 @container (max-width:700px){.ov .t2{display:none}}
@@ -135,15 +138,15 @@ footer p{margin:0 0 6px;max-width:80ch}
 <script>
 {
   const side = [
-    {id:'baseline', title:'Baseline', tag:'No suction, no injection',
+    {id:'baseline', title:'Baseline', tag:'No suction, no injection', ax:[86,1793], marks:[['v′',10,40]],
      detail:'Disturbance strip at x̄ = 10–40 only.',
      look:'The near-wall layer stays smooth to about x̄ ≈ 170, then breaks down into turbulence downstream.'},
-    {id:'injection', title:'Injection only', tag:'F = 0.003, 90°',
+    {id:'injection', title:'Injection only', tag:'F = 0.003, 90°', ax:[86,1793], marks:[['v′',10,40],['F',50,68]],
      detail:'Disturbance strip at x̄ = 10–40; coolant injected at x̄ = 50–68.',
      look:'Breakdown starts at about the same place as the baseline, and the turbulent layer grows thicker towards the end of the plate.'},
-    {id:'suction', title:'Suction only', tag:'Suction, no coolant',
+    {id:'suction', title:'Suction only', tag:'Suction, no coolant', ax:[85,1781], marks:[['v′',10,40],['S',50,68]],
      detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68.'},
-    {id:'suction_injection', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 90°',
+    {id:'suction_injection', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 90°', ax:[86,1793], marks:[['v′',10,40],['S',50,68],['F',72,90]],
      detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.',
      look:'The disturbed layer stays thinner and the breakdown structures are weaker between x̄ ≈ 200 and 300.'}
   ];
@@ -153,11 +156,20 @@ footer p{margin:0 0 6px;max-width:80ch}
     {id:'t_suction', title:'Suction only', tag:'Suction, no coolant', detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68.'},
     {id:'t_suction_injection30', title:'Suction upstream of injection', tag:'Suction + F = 0.003, 30°', detail:'Disturbance strip at x̄ = 10–40; suction at x̄ = 50–68; coolant injected at x̄ = 72–90.'}
   ];
+  const markSvg = c => {
+    const X = v => c.ax[0] + (c.ax[1] - c.ax[0]) * v / 300;
+    const g = c.marks.map(([l, a, b]) => {
+      const x1 = X(a) + 3, x2 = X(b) - 3, xm = (x1 + x2) / 2;
+      return `<path d="M${x1} 179V186H${x2}V179M${xm} 186V230"/><text x="${xm}" y="254">${l}</text>`;
+    }).join('');
+    return `<svg class="mk" viewBox="0 0 1808 262" aria-hidden="true">${g}</svg>`;
+  };
   const sideCard = c => `
     <section class="v" id="${c.id}">
       <div class="vbox" style="--ar:${1808/262}">
         <video src="${c.id}.mp4" poster="${c.id}_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${c.title} (${c.tag}): animation"></video>
         <h3 class="ov">${c.title}</h3>
+        ${markSvg(c)}
       </div>
     </section>`;
   const topCard = c => `
